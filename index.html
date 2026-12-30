@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Jalan Terang — Kisah Yesus</title>
+  <style>
+    :@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght... 0000');
+    :root{--ink:#172234;--cream:#f4edda;--sand:#d8cbb0;--gold:#c69b45;--blue:#2e5a88;--olive:#5f6d4b;--red:#9c3b2e}
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{font-family:'Segoe UI',system-ui,sans-serif;background:#9bb7b4;color:var(--ink)}
+    button{font:inherit}#game{position:relative;width:100%;height:100%;overflow:hidden;background:#dfe5d0}canvas{display:block;width:100%;height:100%}
+    .grain{pointer-events:none;position:absolute;inset:0;opacity:.11;z-index:5;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
+    #hud{position:absolute;z-index:10;left:22px;right:22px;top:18px;display:flex;justify-content:space-between;pointer-events:none}.hud-left,.hud-right{display:flex;gap:10px}.panel{background:rgba(244,237,218,.94);border:1px solid rgba(23,34,52,.24);box-shadow:0 8px 25px rgba(23,34,52,.12);border-radius:4px}.clock{height:64px;min-width:180px;padding:10px 14px}.eyebrow{font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:#66705c}.clock strong{display:block;font-family:Georgia,serif;font-size:24px;margin-top:2px}.iconbtn{pointer-events:auto;width:48px;height:48px;border:1px solid rgba(23,34,52,.2);background:rgba(244,237,218,.94);border-radius:50%;cursor:pointer;color:var(--ink);font-size:19px}
+    #chapter{position:absolute;z-index:10;left:22px;bottom:24px;width:min(390px,calc(100% - 44px));padding:15px 18px;transition:.35s}.chapter-row{display:flex;align-items:center;justify-content:space-between}.chapter-row span{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#66705c}.chapter-row b{font-family:Georgia,serif;font-size:17px}.progress{height:3px;background:#d5cbb3;margin-top:10px}.progress i{display:block;height:100%;width:8%;background:var(--gold);transition:.5s}
+    #objective{position:absolute;z-index:10;top:94px;left:22px;width:min(360px,calc(100% - 44px));padding:12px 15px;opacity:0;transform:translateY(-8px);transition:.3s}.objective-open{opacity:1!important;transform:none!important}#objective b{display:block;font-family:Georgia,serif;font-size:16px}#objective span{display:block;margin-top:4px;font-size:12px;color:#66705c}
+    #prompt{position:absolute;z-index:12;left:50%;bottom:42px;transform:translateX(-50%);padding:9px 14px;font-size:13px;opacity:0;transition:.2s}#prompt.show{opacity:1}
+    #dialogue{position:absolute;z-index:20;left:50%;bottom:25px;transform:translate(-50%,120px);width:min(680px,calc(100% - 40px));padding:20px 24px 18px;transition:.35s}.dialogue-open{transform:translate(-50%,0)!important}.speaker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:800}.dialogue-text{font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.35;margin:7px 0 14px}.dialogue-actions{display:flex;justify-content:flex-end}.dialogue-actions button{border:0;background:var(--ink);color:white;padding:8px 13px;border-radius:3px;cursor:pointer}
+    #menu,#map,#letter{position:absolute;z-index:30;inset:0;background:rgba(23,34,52,.76);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px}.open{display:flex!important}.card{background:var(--cream);width:min(680px,100%);max-height:min(820px,92vh);overflow:auto;border:1px solid rgba(244,237,218,.4);box-shadow:0 30px 80px rgba(0,0,0,.25);padding:28px}.card h1,.card h2{font-family:Georgia,serif;margin:0 0 12px}.card h1{font-size:38px}.card h2{font-size:26px}.card p{line-height:1.6}.menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.menu-actions button{border:1px solid #c9bea4;background:#fbf7ea;color:var(--ink);padding:14px;cursor:pointer;text-align:left}.menu-actions button b{display:block;font-family:Georgia,serif;font-size:17px}.menu-actions button span{font-size:12px;color:#747b6c}
+    #mapCanvas{width:100%;height:min(430px,55vh);background:#eee6d0;border:1px solid #c9bea4}.close{float:right;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--ink)}
+    #mobile{display:none;position:absolute;z-index:15;bottom:20px;left:20px;width:150px;height:150px;border-radius:50%;background:rgba(244,237,218,.25);touch-action:none}#stick{position:absolute;width:58px;height:58px;border-radius:50%;left:46px;top:46px;background:rgba(244,237,218,.8);border:1px solid rgba(23,34,52,.25)}
+    .toast{position:absolute;z-index:25;top:105px;left:50%;transform:translate(-50%,-20px);background:var(--ink);color:white;padding:10px 15px;border-radius:3px;font-size:13px;opacity:0;transition:.3s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:720px){#chapter{bottom:12px}#objective{top:80px}.clock{height:56px}.hud-left{gap:6px}.dialogue-text{font-size:18px}#mobile{display:block}#chapter{width:260px}.menu-actions{grid-template-columns:1fr}.card{padding:22px}}
+  </style>
+</head>
+<body>
+  <div id="game"><canvas id="canvas"></canvas><div class="grain"></div>
+    <div id="hud"><div class="hud-left"><div class="panel clock"><div class="eyebrow">Yerusalem · Tahun 1</div><strong id="clock">06:30</strong></div></div><div class="hud-right"><button class="iconbtn" id="mapBtn" title="Peta">◇</button><button class="iconbtn" id="menuBtn" title="Menu">☰</button></div></div>
+    <div id="objective" class="panel"><b id="objTitle">Bertemu Yohanes Pembaptis</b><span id="objText">Ikuti jalan menuju sungai Yordan</span></div>
+    <div id="chapter" class="panel"><div class="chapter-row"><span id="chapterNo">BAB 1 · PEMBAPTISAN</span><b id="chapterName">Menuju sungai</b></div><div class="progress"><i id="progress"></i></div></div>
+    <div id="prompt" class="panel"></div>
+    <div id="dialogue" class="panel"><div class="speaker" id="speaker">Yohanes Pembaptis</div><div class="dialogue-text" id="dialogueText"></div><div class="dialogue-actions"><button id="nextDialogue">Lanjut</button></div></div>
+    <div class="toast" id="toast"></div>
+    <div id="mobile"><div id="stick"></div></div>
+    <div id="menu"><div class="card"><button class="close" id="closeMenu">×</button><div class="eyebrow">Jalan Terang</div><h1>Kisah Tiga Tahun</h1><p>Seorang permain memulai perjalanan dari pembaptisan hingga minggu terakhir. Pilih bab untuk melanjutkan; kemajuan tersimpan di perangkat ini.</p><div class="menu-actions" id="chapters"></div></div></div>
+    <div id="map"><div class="card"><button class="close" id="closeMap">×</button><div class="eyebrow">Peta wilayah</div><h2>Tanah perjanjian</h2><canvas id="mapCanvas"></canvas></div></div>
+  </div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');let W,H,DPR=1;
+const saved=JSON.parse(localStorage.getItem('jalanTerang')||'{"chapter":0,"steps":0}');
+let state={chapter:saved.chapter||0,step:saved.step||0,time:6.5,keys:{},mx:0,my:0,touch:false,interacting:false,dialogue:null};
+const chapters=[
+ {name:'Pembaptisan dan gurun',place:'Yordan',color:'#d9e3d4',events:['Temui Yohanes','Jalur ke gurun','Hadapi godaan','Kembali ke Yordan']},
+ {name:'Pelayanan awal',place:'Galilea',color:'#dfe0b8',events:['Ke Kana','Temui murid-murid','Menyembuhkan','Khotbah di tepian']},
+ {name:'Pelayanan meluas',place:'Galilea & Samaria',color:'#cfe0be',events:['Sumur Yakub','Kaisarea Filipi','Nyatakan kerajaan','Antarkan pengampunan']},
+ {name:'Menuju Yerusalem',place:'Perea & Yudea',color:'#dccda6',events:['Lukas tentang murid','Betania','Pesta Tabernakel','Masuk kota']},
+ {name:'Pekan terakhir',place:'Yerusalem',color:'#d9bea1',events:['Masuk ke Yerusalem','Pelayanan di bait','Perjamuan malam','Doa di Getsemani']},
+ {name:'Pengadilan dan salib',place:'Golgota',color:'#aeb1af',events:['Pengadilan','Jalan salib','Tujuh perkataan','Wafat']}
+];
+const player={x:.5,y:.68,r:15};
+let npcs=[],scenery=[];
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+function setupChapter(){
+ state.step=Math.min(state.step,chapters[state.chapter].events.length-1);player.x=.5;player.y=.72;npcs=[];scenery=[];
+ const c=chapters[state.chapter];document.getElementById('objective').classList.add('objective-open');document.getElementById('objTitle').textContent=c.events[state.step];document.getElementById('objText').textContent='Bergerak ke '+(state.chapter===5?'Golgota':c.place);document.getElementById('chapterNo').textContent='BAB '+(state.chapter+1)+' · '+c.name.toUpperCase();document.getElementById('chapterName').textContent=c.events[state.step];document.getElementById('progress').style.width=((state.step+1)/c.events.length*100)+'%';
+ const count=state.chapter===5?5:7;
+ for(let i=0;i<count;i++){npcs.push({x:.18+i*.12+(i%2*.04),y:.36+(i%3)*.11,r:13,name:i===0?'Yohanes Pembaptis':'Murid',kind:i%3});}
+ npcs.push({x:.77,y:.42,r:15,name:'Guide',kind:4});
+ for(let i=0;i<18;i++)scenery.push({x:(i*0.173+0.08)%1,y:(i*0.319+0.12)%1,r:8+((i*7)%18),kind:i%4});
+ state.time=6.5+state.step*.7;closeDialogue();
+}
+function save(){localStorage.setItem('jalanTerang',JSON.stringify({chapter:state.chapter,step:state.step}))}
+function draw(){
+ ctx.fillStyle=chapters[state.chapter].color;ctx.fillRect(0,0,W,H);
+ // soft distant hills
+ ctx.fillStyle='#879e85';ctx.beginPath();ctx.moveTo(0,H*.48);for(let i=0;i<=12;i++){let x=i*W/12,y=H*(.42+Math.sin(i*1.7)*.035);ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ // land and path
+ ctx.fillStyle='#bcae87';ctx.beginPath();ctx.moveTo(W*.38,H*.38);ctx.quadraticCurveTo(W*.48,H*.58,W*.42,H);ctx.quadraticCurveTo(W*.58,H,W*.62,H*.38);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.5,H*.38);ctx.quadraticCurveTo(W*.51,H*.58,W*.5,H);ctx.stroke();
+ // props
+ scenery.forEach(s=>{let x=s.x*W,y=s.y*H;if(s.kind===0){ctx.fillStyle='#6f7550';ctx.fillRect(x-3,y,6,y*0.04+8);ctx.fillStyle='#77885a';ctx.beginPath();ctx.arc(x,y-5,12,0,Math.PI*2);ctx.fill()}else if(s.kind===1){ctx.fillStyle='#a79b75';ctx.fillRect(x-8,y-5,16,10)}else{ctx.fillStyle='rgba(62,81,64,.16)';ctx.beginPath();ctx.arc(x,y,s.r,0,Math.PI*2);ctx.fill()}});
+ // npc / player
+ npcs.forEach(n=>drawPerson(n.x*W,n.y*H,n.kind,n.name));drawPerson(player.x*W,player.y*H,4,'Yesus');
+ let nearest=npcs.find(n=>Math.hypot(n.x-player.x,n.y-player.y)<.09);document.getElementById('prompt').classList.toggle('show',!!nearest&&!state.interacting);document.getElementById('prompt').textContent=nearest?'Tekan E untuk berbicara':'';
+}
+function drawPerson(x,y,kind,name){ctx.save();ctx.translate(x,y);
+ const colors=['#efe8d8','#2e5a88','#5f6d4b','#9c3b2e','#8a6b4a'];ctx.fillStyle='rgba(23,34,52,.15)';ctx.beginPath();ctx.ellipse(0,18,13,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8a6b4a';ctx.beginPath();ctx.arc(0,-10,7,0,Math.PI*2);ctx.fill();ctx.fillStyle=kind===4?'#d8cbb0':colors[kind%colors.length];ctx.beginPath();ctx.moveTo(-9,-3);ctx.lineTo(9,-3);ctx.lineTo(13,18);ctx.lineTo(-13,18);ctx.closePath();ctx.fill();ctx.strokeStyle='#172234';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,17);ctx.lineTo(-8,27);ctx.moveTo(7,17);ctx.lineTo(8,27);ctx.stroke();ctx.restore();
+}
+function update(dt){if(state.interacting)return;let dx=(state.keys.ArrowRight||state.keys.d?1:0)-(state.keys.ArrowLeft||state.keys.a?1:0)+state.mx,dy=(state.keys.ArrowDown||state.keys.s?1:0)-(state.keys.ArrowUp||state.keys.w?1:0)+state.my;let l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;player.x=Math.max(.04,Math.min(.96,player.x+dx*.00032*dt));player.y=Math.max(.32,Math.min(.9,player.y+dy*.00032*dt));state.time=(state.time+dt*.000015)%24;let h=Math.floor(state.time),m=Math.floor((state.time-h)*60);document.getElementById('clock').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+let last=performance.now();function loop(now){let dt=Math.min(40,now-last);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('keydown',e=>{state.keys[e.key]=true;if(e.key==='e'||e.key==='E')interact();if(e.key==='Escape')toggleMenu(true)});addEventListener('keyup',e=>state.keys[e.key]=false);
+function interact(){if(state.interacting)return;let n=npcs.find(n=>Math.hypot(n.x-player.x,n.y-player.y)<.09);if(!n)return;state.interacting=true;const lines=[n.name==='Yohanes Pembaptis'?"Bertobatlah: Kerajaan Surga sudah dekat.":n.name==='Guide'?"Bersiaplah. Setiap pilihan membawa kita lebih dekat kepada tujuan.":"Ikutlah Aku, dan carilah terang di jalan ini."];openDialogue(n.name,lines[0]);}
+function openDialogue(name,text){document.getElementById('speaker').textContent=name;document.getElementById('dialogueText').textContent=text;document.getElementById('dialogue').classList.add('dialogue-open')}
+function closeDialogue(){document.getElementById('dialogue').classList.remove('dialogue-open')}
+document.getElementById('nextDialogue').addEventListener('click',()=>{closeDialogue();state.interacting=false;if(state.step<chapters[state.chapter].events.length-1){state.step++}else if(state.chapter<chapters.length-1){state.chapter++;state.step=0}else{showToast('Perjalanan telah selesai')}save();setupChapter();});
+function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+function toggleMenu(force){document.getElementById('menu').classList.toggle('open',force)}document.getElementById('menuBtn').onclick=()=>toggleMenu(true);document.getElementById('closeMenu').onclick=()=>toggleMenu(false);
+document.getElementById('mapBtn').onclick=()=>{document.getElementById('map').classList.add('open');drawMap()};document.getElementById('closeMap').onclick=()=>document.getElementById('map').classList.remove('open');
+function drawMap(){const c=document.getElementById('mapCanvas'),x=c.getContext('2d'),bw=c.width=c.clientWidth*DPR,bh=c.height=c.clientHeight*DPR;x.scale(DPR,DPR);let w=bw/DPR,h=bh/DPR;x.fillStyle='#eee6d0';x.fillRect(0,0,w,h);x.fillStyle='#9db8b1';x.fillRect(w*.12,h*.12,w*.13,h*.76);x.fillStyle='#aeb98f';x.fillRect(w*.32,h*.08,w*.55,h*.84);x.strokeStyle='#7b6548';x.setLineDash([6,5]);x.lineWidth=3;x.beginPath();let pts=[[.38,.66],[.47,.55],[.55,.46],[.62,.38],[.68,.53],[.75,.35],[.83,.48],[.77,.67],[.65,.72]];pts.forEach((p,i)=>i?x.lineTo(p[0]*w,p[1]*h):x.moveTo(p[0]*w,p[1]*h));x.stroke();x.setLineDash([]);pts.forEach((p,i)=>{x.fillStyle=i===state.chapter?'#9c3b2e':'#172234';x.beginPath();x.arc(p[0]*w,p[1]*h,7,0,Math.PI*2);x.fill();x.fillStyle='#172234';x.font='11px Segoe UI';x.fillText(['Yordan','Kana','Kapernaum','Kaisarea','Samaria','Yerikho','Yerusalem','Betania','Golgota'][i],p[0]*w+9,p[1]*h+4)});}
+const chap=document.getElementById('chapters');chapters.forEach((c,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+' · '+c.name+'</b><span>'+c.place+' · '+c.events.length+' peristiwa</span>';b.onclick=()=>{state.chapter=i;state.step=0;save();toggleMenu(false);setupChapter();showToast('Bab dimuat')};chap.appendChild(b)});
+// touch joystick
+const mobile=document.getElementById('mobile'),stick=document.getElementById('stick');function touchMove(e){e.preventEvent;let r=mobile.getBoundingClientRect(),t=e.touches[0],dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy)||1,m=Math.min(44,l);state.touch=true;state.mx=dx/l;state.my=dy/l;if(l>44){state.mx=(dx/l);state.my=(dy/l)}stick.style.transform='translate('+state.mx*Math.min(44,l)+'px,'+state.my*Math.min(44,l)+'px)'}mobile.addEventListener('touchstart',touchMove,{passive:false});mobile.addEventListener('touchmove',touchMove,{passive:false});mobile.addEventListener('touchend',()=>{state.touch=false;state.mx=0;state.my=0;stick.style.transform='none'});
+setupChapter();
+})();
+</script>
+</body>
+</html>
